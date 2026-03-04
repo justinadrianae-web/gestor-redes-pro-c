@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría - Gestor PRO C</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 { font-size: 24px; }
+        
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        
+        .navbar a:hover { background: rgba(255,255,255,0.3); }
+        
+        .navbar button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .navbar button:hover { background: rgba(255,255,255,0.3); }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h2 { color: #667eea; margin-bottom: 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        .btn-filter {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            height: fit-content;
+        }
+        
+        .btn-filter:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-number { font-size: 32px; font-weight: bold; margin: 10px 0; }
+        .stat-label { font-size: 12px; opacity: 0.9; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 13px;
+        }
+        
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+        }
+        
+        tr:hover { background: #f9f9f9; }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .badge-exito { background: #d5f4e6; color: #27ae60; }
+        .badge-error { background: #fadbd8; color: #e74c3c; }
+        .badge-info { background: #e3f2fd; color: #2196F3; }
+        
+        .accion-badge {
+            background: #f0f0f0;
+            color: #667eea;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .timestamp {
+            font-size: 12px;
+            color: #999;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .usuario-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .usuario-nombre { font-weight: 600; color: #667eea; }
+        .usuario-tipo { font-size: 11px; color: #999; }
+        
+        .descripcion-text {
+            max-width: 300px;
+            word-wrap: break-word;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+        
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h3 { color: #667eea; margin-bottom: 20px; }
+        
+        .detail-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .detail-row:last-child { border-bottom: none; }
+        
+        .detail-label { font-weight: 600; color: #666; }
+        .detail-value { color: #333; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state-icon { font-size: 48px; margin-bottom: 15px; }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .pagination button:hover { background: #f5f5f5; }
+        .pagination button.active { background: #667eea; color: white; border-color: #667eea; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>📋 Auditoría de Acciones</h1>
+    <div>
+        <a href="/dashboard">📊 Dashboard</a>
+        <button onclick="logout()">🚪 Salir</button>
+    </div>
+</div>
+
+<div class="container">
+    
+    <div class="section">
+        <h2>📊 Historial de Acciones</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Acciones</div>
+                <div class="stat-number" id="totalAcciones">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Acciones Exitosas</div>
+                <div class="stat-number" id="accionesExitosas">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Errores</div>
+                <div class="stat-number" id="totalErrores">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Usuarios Activos</div>
+                <div class="stat-number" id="usuariosActivos">0</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>🔍 Filtros</h2>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Usuario</label>
+                <input type="text" id="filterUsuario" placeholder="Buscar usuario...">
+            </div>
+            <div class="filter-group">
+                <label>Acción</label>
+                <select id="filterAccion">
+                    <option value="">-- Todas --</option>
+                    <option value="CREAR_POST">Crear Post</option>
+                    <option value="PUBLICAR_POST">Publicar Post</option>
+                    <option value="ELIMINAR_POST">Eliminar Post</option>
+                    <option value="AGREGAR_MIEMBRO">Agregar Miembro</option>
+                    <option value="ELIMINAR_MIEMBRO">Eliminar Miembro</option>
+                    <option value="LOGIN">Login</option>
+                    <option value="LOGOUT">Logout</option>
+                    <option value="CONECTAR_FACEBOOK">Conectar Facebook</option>
+                    <option value="CONECTAR_INSTAGRAM">Conectar Instagram</option>
+                    <option value="CONECTAR_TIKTOK">Conectar TikTok</option>
+                    <option value="CONECTAR_TWITTER">Conectar Twitter</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Fecha Desde</label>
+                <input type="date" id="filterFechaDesde">
+            </div>
+            <div class="filter-group">
+                <label>Fecha Hasta</label>
+                <input type="date" id="filterFechaHasta">
+            </div>
+            <button class="btn-filter" onclick="aplicarFiltros()">🔍 Buscar</button>
+            <button class="btn-filter" onclick="limpiarFiltros()" style="background: #999;">Limpiar</button>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>📝 Registro de Auditoría</h2>
+        
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Descripción</th>
+                        <th>Resultado</th>
+                        <th>Fecha/Hora</th>
+                        <th>Detalles</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaAuditoria">
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 40px;">Cargando auditoría...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination" id="paginacion"></div>
+    </div>
+</div>
+
+<!-- MODAL: DETALLES -->
+<div class="modal" id="modalDetalles">
+    <div class="modal-content">
+        <h3>📋 Detalles de la Acción</h3>
+        
+        <div class="detail-row">
+            <div class="detail-label">Usuario:</div>
+            <div class="detail-value" id="detail-usuario">-</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Acción:</div>
+            <div class="detail-value" id="detail-accion">-</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Descripción:</div>
+            <div class="detail-value" id="detail-descripcion">-</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Tabla Afectada:</div>
+            <div class="detail-value" id="detail-tabla">-</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">ID de Registro:</div>
+            <div class="detail-value" id="detail-registro">-</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Resultado:</div>
+            <div class="detail-value" id="detail-resultado">-</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Fecha/Hora:</div>
+            <div class="detail-value" id="detail-fecha">-</div>
+        </div>
+        
+        <button class="btn-filter" onclick="cerrarModal()" style="width: 100%; margin-top: 20px;">Cerrar</button>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/';
+    
+    let auditoriaDatos = [];
+    let paginaActual = 1;
+    const itemsPorPagina = 20;
+    
+    async function cargarAuditoria() {
+        const res = await fetch('/api/auditoria', {
+            headers: {'Authorization': `Bearer ${token}`}
+        });
+        const data = await res.json();
+        
+        if (data.exito) {
+            auditoriaDatos = data.auditoria || [];
+            actualizarEstadisticas();
+            mostrarAuditoria();
+        }
+    }
+    
+    function actualizarEstadisticas() {
+        const total = auditoriaDatos.length;
+        const exitosas = auditoriaDatos.filter(a => a.resultado === 'éxito').length;
+        const errores = auditoriaDatos.filter(a => a.resultado === 'error').length;
+        const usuarios = new Set(auditoriaDatos.map(a => a.nombre_usuario)).size;
+        
+        document.getElementById('totalAcciones').textContent = total;
+        document.getElementById('accionesExitosas').textContent = exitosas;
+        document.getElementById('totalErrores').textContent = errores;
+        document.getElementById('usuariosActivos').textContent = usuarios;
+    }
+    
+    function aplicarFiltros() {
+        const usuario = document.getElementById('filterUsuario').value.toLowerCase();
+        const accion = document.getElementById('filterAccion').value;
+        const fechaDesde = document.getElementById('filterFechaDesde').value;
+        const fechaHasta = document.getElementById('filterFechaHasta').value;
+        
+        auditoriaDatos = auditoriaDatos.filter(a => {
+            const cumpleUsuario = !usuario || a.nombre_usuario.toLowerCase().includes(usuario);
+            const cumpleAccion = !accion || a.accion === accion;
+            const cumpleFecha = true; // Implementar si es necesario
+            return cumpleUsuario && cumpleAccion && cumpleFecha;
+        });
+        
+        paginaActual = 1;
+        mostrarAuditoria();
+    }
+    
+    function limpiarFiltros() {
+        document.getElementById('filterUsuario').value = '';
+        document.getElementById('filterAccion').value = '';
+        cargarAuditoria();
+    }
+    
+    function mostrarAuditoria() {
+        let html = '';
+        
+        if (auditoriaDatos.length === 0) {
+            html = '<tr><td colspan="6" style="text-align:center; padding: 40px;">No hay registros de auditoría</td></tr>';
+        } else {
+            const inicio = (paginaActual - 1) * itemsPorPagina;
+            const fin = inicio + itemsPorPagina;
+            const pagina = auditoriaDatos.slice(inicio, fin);
+            
+            pagina.forEach(a => {
+                const fecha = new Date(a.fecha).toLocaleString('es-ES');
+                const resultadoBadge = a.resultado === 'éxito' ? 'badge-exito' : 'badge-error';
+                
+                html += `
+                    <tr>
+                        <td>
+                            <div class="usuario-info">
+                                <span class="usuario-nombre">${a.nombre_usuario}</span>
+                            </div>
+                        </td>
+                        <td><span class="accion-badge">${a.accion}</span></td>
+                        <td><div class="descripcion-text">${a.descripcion || '-'}</div></td>
+                        <td><span class="badge ${resultadoBadge}">${a.resultado}</span></td>
+                        <td><span class="timestamp">${fecha}</span></td>
+                        <td><button class="btn-filter" onclick="mostrarDetalles('${JSON.stringify(a).replace(/'/g, "\\'")}'" style="padding: 5px 10px; font-size: 12px;">Ver</button></td>
+                    </tr>
+                `;
+            });
+        }
+        
+        document.getElementById('tablaAuditoria').innerHTML = html;
+        mostrarPaginacion();
+    }
+    
+    function mostrarPaginacion() {
+        const totalPaginas = Math.ceil(auditoriaDatos.length / itemsPorPagina);
+        let html = '';
+        
+        if (totalPaginas > 1) {
+            for (let i = 1; i <= totalPaginas; i++) {
+                html += `<button ${i === paginaActual ? 'class="active"' : ''} onclick="irPagina(${i})">${i}</button>`;
+            }
+        }
+        
+        document.getElementById('paginacion').innerHTML = html;
+    }
+    
+    function irPagina(numero) {
+        paginaActual = numero;
+        mostrarAuditoria();
+        window.scrollTo(0, 0);
+    }
+    
+    function mostrarDetalles(datoStr) {
+        const dato = JSON.parse(datoStr);
+        
+        document.getElementById('detail-usuario').textContent = dato.nombre_usuario || '-';
+        document.getElementById('detail-accion').textContent = dato.accion || '-';
+        document.getElementById('detail-descripcion').textContent = dato.descripcion || '-';
+        document.getElementById('detail-tabla').textContent = dato.tabla_afectada || '-';
+        document.getElementById('detail-registro').textContent = dato.registro_id || '-';
+        document.getElementById('detail-resultado').textContent = dato.resultado || '-';
+        document.getElementById('detail-fecha').textContent = new Date(dato.fecha).toLocaleString('es-ES') || '-';
+        
+        document.getElementById('modalDetalles').classList.add('active');
+    }
+    
+    function cerrarModal() {
+        document.getElementById('modalDetalles').classList.remove('active');
+    }
+    
+    function logout() {
+        localStorage.clear();
+        window.location.href = '/';
+    }
+    
+    cargarAuditoria();
+    setInterval(cargarAuditoria, 60000); // Refrescar cada minuto
+</script>
+
+</body>
+</html>

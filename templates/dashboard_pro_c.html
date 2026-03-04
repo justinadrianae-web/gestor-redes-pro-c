@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor Redes PRO C - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 { font-size: 24px; }
+        
+        .navbar-right { display: flex; gap: 15px; align-items: center; }
+        
+        .navbar button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .navbar button:hover { background: rgba(255,255,255,0.3); }
+        
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        
+        .navbar a:hover { background: rgba(255,255,255,0.3); }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-number { font-size: 36px; font-weight: bold; color: #667eea; margin: 10px 0; }
+        .stat-label { color: #666; font-size: 14px; }
+        
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h2 { color: #667eea; margin-bottom: 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active { color: #667eea; border-bottom-color: #667eea; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        
+        .redes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .red-card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            text-align: center;
+        }
+        
+        .red-card.conectado {
+            border-color: #27ae60;
+            background: #f0fdf4;
+        }
+        
+        .red-icon { font-size: 36px; margin: 10px 0; }
+        .red-nombre { font-weight: 600; margin: 10px 0; }
+        .red-estado { font-size: 12px; color: #666; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th { background: #f5f5f5; padding: 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #e0e0e0; }
+        td { padding: 12px; border-bottom: 1px solid #e0e0e0; }
+        tr:hover { background: #f9f9f9; }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-publicado { background: #d5f4e6; color: #27ae60; }
+        .badge-programado { background: #fff3cd; color: #856404; }
+        .badge-borrador { background: #f0f0f0; color: #666; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+        
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-content h2 { color: #667eea; margin-bottom: 20px; }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-buttons button { flex: 1; }
+        
+        .conectado-badge { color: #27ae60; font-weight: bold; }
+        .desconectado-badge { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>🎨 Gestor Redes PRO C</h1>
+    <div class="navbar-right">
+        <span id="usuario-nombre">Usuario</span>
+        <a href="/conexiones">🔗 Conectar Redes</a>
+        <a href="/auditoria">📋 Auditoría</a>
+        <button onclick="logout()">🚪 Salir</button>
+    </div>
+</div>
+
+<div class="container">
+    
+    <!-- ESTADÍSTICAS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">📊 Total Posts</div>
+            <div class="stat-number" id="totalPosts">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">📤 Publicados</div>
+            <div class="stat-number" id="postsPublicados">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">⏰ Programados</div>
+            <div class="stat-number" id="postsProgramados">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🔗 Redes Conectadas</div>
+            <div class="stat-number" id="redesConectadas">0</div>
+        </div>
+    </div>
+    
+    <!-- SECCIÓN PRINCIPAL -->
+    <div class="section">
+        <h2>📱 Panel de Control</h2>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="cambiarTab('posts-tab', event)">Posts</button>
+            <button class="tab-btn" onclick="cambiarTab('redes-tab', event)">Mis Redes</button>
+            <button class="tab-btn" onclick="cambiarTab('equipo-tab', event)">Equipo</button>
+        </div>
+        
+        <!-- TAB: POSTS -->
+        <div class="tab-content active" id="posts-tab">
+            <button class="btn" onclick="abrirModalPost()">➕ Crear Post</button>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Título</th>
+                        <th>Redes</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPost">
+                    <tr><td colspan="5" style="text-align:center;">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- TAB: REDES -->
+        <div class="tab-content" id="redes-tab">
+            <p>Redes conectadas:</p>
+            <div class="redes-grid" id="redesGrid">
+                <p>Cargando...</p>
+            </div>
+            <p style="margin-top: 20px; font-size: 12px; color: #666;">
+                📌 Para conectar nuevas redes, ve a <a href="/conexiones" style="color: #667eea;">Conectar Redes</a>
+            </p>
+        </div>
+        
+        <!-- TAB: EQUIPO -->
+        <div class="tab-content" id="equipo-tab">
+            <button class="btn" onclick="abrirModalEquipo()">➕ Agregar Miembro</button>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaEquipo">
+                    <tr><td colspan="5" style="text-align:center;">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CREAR POST -->
+<div class="modal" id="modalPost">
+    <div class="modal-content">
+        <h2>➕ Crear Post</h2>
+        
+        <div class="form-group">
+            <label>Selecciona Redes</label>
+            <div id="redesCheckbox"></div>
+        </div>
+        
+        <div class="form-group">
+            <label>Título</label>
+            <input type="text" id="modalTitulo" placeholder="Título del post">
+        </div>
+        
+        <div class="form-group">
+            <label>Contenido</label>
+            <textarea id="modalContenido" placeholder="Escribe tu contenido..."></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label>Fecha Programada</label>
+            <input type="date" id="modalFecha">
+        </div>
+        
+        <div class="form-group">
+            <label>Hora</label>
+            <input type="time" id="modalHora">
+        </div>
+        
+        <div class="form-group">
+            <label>Estado</label>
+            <select id="modalEstado">
+                <option value="borrador">Borrador</option>
+                <option value="programado">Programado</option>
+                <option value="publicado">Publicar Ahora</option>
+            </select>
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="btn" onclick="guardarPost()">💾 Guardar</button>
+            <button style="background: #ddd; color: #333;" onclick="cerrarModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: AGREGAR EQUIPO -->
+<div class="modal" id="modalEquipo">
+    <div class="modal-content">
+        <h2>➕ Agregar Miembro</h2>
+        
+        <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" id="equipoNombre" placeholder="Nombre completo">
+        </div>
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="equipoEmail" placeholder="email@empresa.com">
+        </div>
+        
+        <div class="form-group">
+            <label>Rol</label>
+            <select id="equipoRol">
+                <option value="editor">Editor (crear posts)</option>
+                <option value="visualizador">Visualizador (solo lectura)</option>
+                <option value="admin">Admin (acceso total)</option>
+            </select>
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="btn" onclick="guardarEquipo()">➕ Agregar</button>
+            <button style="background: #ddd; color: #333;" onclick="cerrarModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/';
+    
+    async function cargarDatos() {
+        const usuarioRes = await fetch('/api/usuario', {
+            headers: {'Authorization': `Bearer ${token}`}
+        });
+        const usuarioData = await usuarioRes.json();
+        if (usuarioData.exito) {
+            document.getElementById('usuario-nombre').textContent = usuarioData.usuario.nombre;
+        }
+        
+        const redesRes = await fetch('/api/redes-conectadas', {
+            headers: {'Authorization': `Bearer ${token}`}
+        });
+        const redesData = await redesRes.json();
+        if (redesData.exito) {
+            document.getElementById('redesConectadas').textContent = redesData.redes.length;
+            mostrarRedes(redesData.redes);
+        }
+        
+        const equipoRes = await fetch('/api/equipos', {
+            headers: {'Authorization': `Bearer ${token}`}
+        });
+        const equipoData = await equipoRes.json();
+        if (equipoData.exito) {
+            mostrarEquipo(equipoData.equipos);
+        }
+    }
+    
+    function mostrarRedes(redes) {
+        let html = '';
+        const redesMap = {
+            'facebook': { icon: '👍', nombre: 'Facebook' },
+            'instagram': { icon: '📷', nombre: 'Instagram' },
+            'tiktok': { icon: '🎵', nombre: 'TikTok' },
+            'twitter': { icon: '𝕏', nombre: 'Twitter' }
+        };
+        
+        for (let red in redesMap) {
+            const conectado = redes.find(r => r.red_social.toLowerCase() === red);
+            html += `
+                <div class="red-card ${conectado ? 'conectado' : ''}">
+                    <div class="red-icon">${redesMap[red].icon}</div>
+                    <div class="red-nombre">${redesMap[red].nombre}</div>
+                    <div class="red-estado">
+                        ${conectado ? '<span class="conectado-badge">✓ Conectado</span>' : '<span class="desconectado-badge">✗ No conectado</span>'}
+                    </div>
+                </div>
+            `;
+        }
+        document.getElementById('redesGrid').innerHTML = html;
+        
+        // Actualizar checkboxes en modal
+        let checkboxHtml = '';
+        redes.forEach(red => {
+            checkboxHtml += `
+                <label style="display: flex; align-items: center; margin: 10px 0;">
+                    <input type="checkbox" value="${red.red_social}" class="red-check" style="margin-right: 10px;">
+                    ${red.red_social}
+                </label>
+            `;
+        });
+        document.getElementById('redesCheckbox').innerHTML = checkboxHtml || '<p style="color: #e74c3c;">Conecta redes primero</p>';
+    }
+    
+    function mostrarEquipo(equipos) {
+        let html = '';
+        if (equipos.length === 0) {
+            html = '<tr><td colspan="5" style="text-align:center;">Sin miembros</td></tr>';
+        } else {
+            equipos.forEach(e => {
+                html += `
+                    <tr>
+                        <td>${e.nombre}</td>
+                        <td>${e.email}</td>
+                        <td>${e.rol}</td>
+                        <td><span class="badge badge-publicado">Activo</span></td>
+                        <td><button class="btn" onclick="eliminarEquipo(${e.id})" style="padding:5px 10px; font-size:12px; background:#e74c3c;">🗑️</button></td>
+                    </tr>
+                `;
+            });
+        }
+        document.getElementById('tablaEquipo').innerHTML = html;
+    }
+    
+    function cambiarTab(tab, event) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tab).classList.add('active');
+        event.target.classList.add('active');
+    }
+    
+    function abrirModalPost() { document.getElementById('modalPost').classList.add('active'); }
+    function abrirModalEquipo() { document.getElementById('modalEquipo').classList.add('active'); }
+    function cerrarModal() {
+        document.getElementById('modalPost').classList.remove('active');
+        document.getElementById('modalEquipo').classList.remove('active');
+    }
+    
+    async function guardarPost() {
+        const redesSeleccionadas = Array.from(document.querySelectorAll('.red-check:checked')).map(el => el.value);
+        
+        if (redesSeleccionadas.length === 0) {
+            alert('Selecciona al menos una red');
+            return;
+        }
+        
+        const datos = {
+            marca: 'General',
+            titulo: document.getElementById('modalTitulo').value,
+            contenido: document.getElementById('modalContenido').value,
+            fecha_programada: document.getElementById('modalFecha').value,
+            hora_programada: document.getElementById('modalHora').value,
+            estado: document.getElementById('modalEstado').value,
+            redes_seleccionadas: redesSeleccionadas
+        };
+        
+        const res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(datos)
+        });
+        
+        if ((await res.json()).exito) {
+            cerrarModal();
+            cargarDatos();
+        }
+    }
+    
+    async function guardarEquipo() {
+        const datos = {
+            nombre: document.getElementById('equipoNombre').value,
+            email: document.getElementById('equipoEmail').value,
+            rol: document.getElementById('equipoRol').value
+        };
+        
+        const res = await fetch('/api/equipos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(datos)
+        });
+        
+        const data = await res.json();
+        if (data.exito) {
+            alert(`✅ Miembro agregado\nUsuario: ${data.email}\nContraseña: ${data.password_temp}`);
+            cerrarModal();
+            cargarDatos();
+        }
+    }
+    
+    async function eliminarEquipo(id) {
+        if (confirm('¿Eliminar este miembro?')) {
+            const res = await fetch(`/api/equipos/${id}`, {
+                method: 'DELETE',
+                headers: {'Authorization': `Bearer ${token}`}
+            });
+            if ((await res.json()).exito) cargarDatos();
+        }
+    }
+    
+    function logout() {
+        localStorage.clear();
+        window.location.href = '/';
+    }
+    
+    cargarDatos();
+    setInterval(cargarDatos, 30000);
+</script>
+
+</body>
+</html>

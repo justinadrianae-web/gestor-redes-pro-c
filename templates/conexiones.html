@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conectar Redes - Gestor PRO C</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 { font-size: 24px; }
+        
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s;
+        }
+        
+        .navbar a:hover { background: rgba(255,255,255,0.3); }
+        
+        .navbar button {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .navbar button:hover { background: rgba(255,255,255,0.3); }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; }
+        
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h2 { color: #667eea; margin-bottom: 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        
+        .redes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .red-container {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            transition: all 0.3s;
+        }
+        
+        .red-container.conectado {
+            border-color: #27ae60;
+            background: #f0fdf4;
+        }
+        
+        .red-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .red-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .red-icon { font-size: 48px; }
+        
+        .red-nombre { font-weight: 700; font-size: 18px; color: #333; }
+        .red-estado { font-size: 12px; color: #666; margin-top: 5px; }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .status-conectado {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .status-desconectado {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        
+        .red-instructions {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+        
+        .btn-danger {
+            background: #e74c3c;
+            margin-top: 10px;
+        }
+        
+        .btn-danger:hover { box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4); }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .success-message {
+            background: #d5f4e6;
+            border-left: 4px solid #27ae60;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 13px;
+            color: #27ae60;
+            display: none;
+        }
+        
+        .success-message.show { display: block; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+        
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h3 { color: #667eea; margin-bottom: 15px; }
+        
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-buttons button { flex: 1; }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>🔗 Conectar Redes Sociales</h1>
+    <div>
+        <a href="/dashboard">📊 Dashboard</a>
+        <button onclick="logout()">🚪 Salir</button>
+    </div>
+</div>
+
+<div class="container">
+    
+    <div class="section">
+        <h2>📱 Conecta tus Redes Sociales</h2>
+        
+        <div class="info-box">
+            🔐 <strong>Seguridad:</strong> Tus credenciales se guardan encriptadas. La app nunca tiene acceso a tu contraseña.
+        </div>
+        
+        <div class="redes-grid">
+            <!-- FACEBOOK -->
+            <div class="red-container" id="facebook-container">
+                <div class="red-header">
+                    <div class="red-info">
+                        <div class="red-icon">👍</div>
+                        <div>
+                            <div class="red-nombre">Facebook</div>
+                            <div class="red-estado">
+                                <span class="status-badge status-desconectado" id="facebook-status">Desconectado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="red-instructions">
+                    <strong>Cómo conectar:</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>Click en "Conectar Facebook"</li>
+                        <li>Autoriza la aplicación</li>
+                        <li>Listo para publicar automático</li>
+                    </ol>
+                </div>
+                
+                <button class="btn" id="facebook-btn" onclick="conectarFacebook()">Conectar Facebook</button>
+                <button class="btn btn-danger" id="facebook-disconnect" onclick="desconectarRed('facebook')" style="display:none;">Desconectar</button>
+            </div>
+            
+            <!-- INSTAGRAM -->
+            <div class="red-container" id="instagram-container">
+                <div class="red-header">
+                    <div class="red-info">
+                        <div class="red-icon">📷</div>
+                        <div>
+                            <div class="red-nombre">Instagram</div>
+                            <div class="red-estado">
+                                <span class="status-badge status-desconectado" id="instagram-status">Desconectado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="red-instructions">
+                    <strong>Cómo conectar:</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>Click en "Conectar Instagram"</li>
+                        <li>Usa la misma cuenta de Facebook</li>
+                        <li>Autoriza acceso a Instagram</li>
+                    </ol>
+                </div>
+                
+                <button class="btn" id="instagram-btn" onclick="conectarInstagram()">Conectar Instagram</button>
+                <button class="btn btn-danger" id="instagram-disconnect" onclick="desconectarRed('instagram')" style="display:none;">Desconectar</button>
+            </div>
+            
+            <!-- TIKTOK -->
+            <div class="red-container" id="tiktok-container">
+                <div class="red-header">
+                    <div class="red-info">
+                        <div class="red-icon">🎵</div>
+                        <div>
+                            <div class="red-nombre">TikTok</div>
+                            <div class="red-estado">
+                                <span class="status-badge status-desconectado" id="tiktok-status">Desconectado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="red-instructions">
+                    <strong>Cómo conectar:</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>Click en "Conectar TikTok"</li>
+                        <li>Autoriza con tu cuenta</li>
+                        <li>Publica videos automáticamente</li>
+                    </ol>
+                </div>
+                
+                <button class="btn" id="tiktok-btn" onclick="conectarTikTok()">Conectar TikTok</button>
+                <button class="btn btn-danger" id="tiktok-disconnect" onclick="desconectarRed('tiktok')" style="display:none;">Desconectar</button>
+            </div>
+            
+            <!-- TWITTER -->
+            <div class="red-container" id="twitter-container">
+                <div class="red-header">
+                    <div class="red-info">
+                        <div class="red-icon">𝕏</div>
+                        <div>
+                            <div class="red-nombre">Twitter/X</div>
+                            <div class="red-estado">
+                                <span class="status-badge status-desconectado" id="twitter-status">Desconectado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="red-instructions">
+                    <strong>Cómo conectar:</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>Click en "Conectar Twitter"</li>
+                        <li>Autoriza la aplicación</li>
+                        <li>Publica tweets automáticamente</li>
+                    </ol>
+                </div>
+                
+                <button class="btn" id="twitter-btn" onclick="conectarTwitter()">Conectar Twitter</button>
+                <button class="btn btn-danger" id="twitter-disconnect" onclick="desconectarRed('twitter')" style="display:none;">Desconectar</button>
+            </div>
+        </div>
+        
+        <div class="warning-box">
+            ⚠️ <strong>IMPORTANTE:</strong> Las conexiones se hacen de forma segura. Tus credenciales nunca se guardan en texto plano. Usamos encriptación de nivel empresarial.
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CONEXIÓN MANUAL -->
+<div class="modal" id="modalManual">
+    <div class="modal-content">
+        <h3 id="modal-titulo">Conectar Red</h3>
+        
+        <div class="form-group">
+            <label>Token/API Key</label>
+            <textarea id="tokenInput" placeholder="Pega aquí tu token o API key..."></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label>Usuario de la Red (opcional)</label>
+            <input type="text" id="usuarioRed" placeholder="@tu_usuario">
+        </div>
+        
+        <div class="info-box" id="modal-instrucciones">
+            Instrucciones aquí
+        </div>
+        
+        <div class="modal-buttons">
+            <button class="btn" onclick="guardarConexion()">✓ Conectar</button>
+            <button style="background: #ddd; color: #333;" onclick="cerrarModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/';
+    
+    let redActual = null;
+    
+    async function cargarEstadoRedes() {
+        const res = await fetch('/api/redes-conectadas', {
+            headers: {'Authorization': `Bearer ${token}`}
+        });
+        const data = await res.json();
+        
+        if (data.exito) {
+            data.redes.forEach(red => {
+                const redName = red.red_social.toLowerCase();
+                document.getElementById(`${redName}-status`).textContent = '✓ Conectado';
+                document.getElementById(`${redName}-status`).className = 'status-badge status-conectado';
+                document.getElementById(`${redName}-btn`).style.display = 'none';
+                document.getElementById(`${redName}-disconnect`).style.display = 'block';
+                document.getElementById(`${redName}-container`).classList.add('conectado');
+            });
+        }
+    }
+    
+    function conectarFacebook() {
+        redActual = 'facebook';
+        abrirModalManual('facebook', 'Conectar Facebook');
+    }
+    
+    function conectarInstagram() {
+        redActual = 'instagram';
+        abrirModalManual('instagram', 'Conectar Instagram');
+    }
+    
+    function conectarTikTok() {
+        redActual = 'tiktok';
+        abrirModalManual('tiktok', 'Conectar TikTok');
+    }
+    
+    function conectarTwitter() {
+        redActual = 'twitter';
+        abrirModalManual('twitter', 'Conectar Twitter/X');
+    }
+    
+    function abrirModalManual(red, titulo) {
+        document.getElementById('modal-titulo').textContent = titulo;
+        
+        const instrucciones = {
+            'facebook': 'Ve a Meta Developers → Tu App → Configuración → Obtén tu Token de Acceso Permanente',
+            'instagram': 'Usa tu token de Facebook (mismo que Instagram). Ambas plataformas están integradas.',
+            'tiktok': 'Ve a TikTok Developer → Tus aplicaciones → Obtén tu Access Token',
+            'twitter': 'Ve a Twitter Developers → Tu App → Keys and Tokens → Obtén tu Bearer Token'
+        };
+        
+        document.getElementById('modal-instrucciones').textContent = instrucciones[red];
+        document.getElementById('modalManual').classList.add('active');
+    }
+    
+    function cerrarModal() {
+        document.getElementById('modalManual').classList.remove('active');
+        document.getElementById('tokenInput').value = '';
+        document.getElementById('usuarioRed').value = '';
+    }
+    
+    async function guardarConexion() {
+        const tokenValue = document.getElementById('tokenInput').value.trim();
+        const usuarioValue = document.getElementById('usuarioRed').value.trim();
+        
+        if (!tokenValue) {
+            alert('Pega el token antes de continuar');
+            return;
+        }
+        
+        const res = await fetch(`/api/conectar-red/${redActual}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                token: tokenValue,
+                usuario_red: usuarioValue || redActual
+            })
+        });
+        
+        const data = await res.json();
+        
+        if (data.exito) {
+            alert('✅ ' + data.mensaje);
+            cerrarModal();
+            cargarEstadoRedes();
+        } else {
+            alert('❌ Error: ' + data.error);
+        }
+    }
+    
+    async function desconectarRed(red) {
+        if (confirm(`¿Desconectar ${red}?`)) {
+            // Aquí iría el endpoint DELETE cuando lo creemos
+            alert('⚠️ Función en desarrollo. Contacta a soporte para desconectar.');
+        }
+    }
+    
+    function logout() {
+        localStorage.clear();
+        window.location.href = '/';
+    }
+    
+    cargarEstadoRedes();
+</script>
+
+</body>
+</html>
